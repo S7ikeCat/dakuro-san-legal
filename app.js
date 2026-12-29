@@ -46,6 +46,20 @@
     setActive(sections[0].id);
   }
 
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+
+  for (const link of document.querySelectorAll('.lang-btn[href]')) {
+    link.addEventListener('click', (e) => {
+      const target = link.getAttribute('href');
+      if (!target) return;
+      const hash = window.location.hash || '';
+      if (hash) {
+        e.preventDefault();
+        window.location.href = `${target}${hash}`;
+      }
+    });
+  }
+
   for (const btn of document.querySelectorAll('.anchor-btn[data-anchor]')) {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-anchor');
@@ -53,13 +67,15 @@
       const url = `${window.location.origin}${window.location.pathname}#${id}`;
       window.history.replaceState(null, '', `#${id}`);
       setActive(id);
+      const copiedMsg = isEn ? `Link #${id} copied` : `Ссылка #${id} скопирована`;
+      const fallbackMsg = isEn ? `Section #${id}` : `Раздел #${id}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(
-          () => showToast(`Ссылка #${id} скопирована`),
-          () => showToast(`Раздел #${id}`),
+          () => showToast(copiedMsg),
+          () => showToast(fallbackMsg),
         );
       } else {
-        showToast(`Раздел #${id}`);
+        showToast(fallbackMsg);
       }
     });
   }
